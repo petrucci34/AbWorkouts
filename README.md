@@ -20,7 +20,7 @@ Exercise clips live in `public/exercises/`. `src/data/catalog.ts` is the list of
 
 - [x] One catalog file for moves and clips. Add a move with one entry plus its GIF. Remove a move by deleting the entry.
 - [x] Category sessions (Upper, Lower, Obliques, Full core), a favorites list, and a custom workout builder. Saved workouts are tiles on Home.
-- [x] Settings for `5 / 8 / 10 / 15 / 20` minutes and `30s / 60s` per exercise. A 3 second rest sits between moves. No sound and no vibration.
+- [x] Settings for `5 / 8 / 10 / 15 / 20` minutes and `30s / 45s / 60s` per exercise. A 3 second rest sits between moves. No sound and no vibration.
 - [x] Workout screen with a looping GIF, countdown, up next, pause, skip, previous, and a favorite star. Elapsed time is the wall clock from the start of the session to the end, and it keeps running through pause, skip, and back.
 - [x] Session log on this device. A finished session is saved. Ending before 30 seconds is not. The log keeps the latest 400 sessions.
 - [x] Home shows the last 7 days. Tap it to open History.

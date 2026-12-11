@@ -13,7 +13,7 @@ export interface WorkoutSettings {
 }
 
 export const durationOptions = [5, 8, 10, 15, 20] as const
-export const exerciseLengthOptions = [30, 60] as const
+export const exerciseLengthOptions = [30, 45, 60] as const
 
 export const categories: Category[] = ['upper', 'lower', 'obliques', 'fullCore']
 
