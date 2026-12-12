@@ -24,11 +24,11 @@ import {
 describe('workout plans', () => {
   it('uses the encoded exercise count for each session length and exercise length', () => {
     expect(exerciseCounts).toEqual({
-      5: { 30: 10, 60: 5 },
-      8: { 30: 16, 60: 8 },
-      10: { 30: 20, 60: 10 },
-      15: { 30: 30, 60: 15 },
-      20: { 30: 40, 60: 20 },
+      5: { 30: 10, 45: 7, 60: 5 },
+      8: { 30: 16, 45: 11, 60: 8 },
+      10: { 30: 20, 45: 13, 60: 10 },
+      15: { 30: 30, 45: 20, 60: 15 },
+      20: { 30: 40, 45: 27, 60: 20 },
     })
     for (const minutes of durationOptions) {
       for (const seconds of exerciseLengthOptions) {
@@ -39,7 +39,10 @@ describe('workout plans', () => {
         expect(plan.slots).toHaveLength(count)
         expect(plan.restSeconds).toBe(REST_SECONDS)
         expect(plan.slots.every((slot) => slot.durationSeconds === seconds)).toBe(true)
-        expect(count * seconds).toBe(minutes * 60)
+        expect(count).toBe(Math.max(1, Math.round((minutes * 60) / seconds)))
+        if ((minutes * 60) % seconds === 0) {
+          expect(count * seconds).toBe(minutes * 60)
+        }
         expect(plan.totalSeconds).toBe(count * seconds + (count - 1) * REST_SECONDS)
         expect(plan.slots.every((slot) => slot.exercise.categories.includes('upper'))).toBe(true)
       }
@@ -131,6 +134,20 @@ describe('workout plans', () => {
         short[0].id,
       ])
       expect(repeated.totalSeconds).toBe(5 * 60 + 4 * REST_SECONDS)
+      const fortyFive = { durationMinutes: 5, exerciseSeconds: 45 }
+      expect(slotCount(fortyFive)).toBe(7)
+      const fortyFivePlan = buildCustomPlan(short, fortyFive, 'Evening')
+      expect(fortyFivePlan.slots.map((slot) => slot.exercise.id)).toEqual([
+        short[0].id,
+        short[1].id,
+        short[0].id,
+        short[1].id,
+        short[0].id,
+        short[1].id,
+        short[0].id,
+      ])
+      expect(fortyFivePlan.slots.every((slot) => slot.durationSeconds === 45)).toBe(true)
+      expect(fortyFivePlan.restSeconds).toBe(REST_SECONDS)
       const longPool = exercises.slice(0, 8)
       const long = buildCustomPlan(longPool, settings, 'Long')
       expect(long.slots.map((slot) => slot.exercise.id)).toEqual(longPool.map((exercise) => exercise.id))
@@ -243,9 +260,13 @@ describe('exercise catalog', () => {
 
 describe('saved settings', () => {
   it('rejects durations and exercise lengths outside the product options', () => {
-    expect(normalizeSettings({ durationMinutes: 12, exerciseSeconds: 45 })).toEqual({
+    expect(normalizeSettings({ durationMinutes: 12, exerciseSeconds: 90 })).toEqual({
       durationMinutes: 10,
       exerciseSeconds: 30,
+    })
+    expect(normalizeSettings({ durationMinutes: 8, exerciseSeconds: 45 })).toEqual({
+      durationMinutes: 8,
+      exerciseSeconds: 45,
     })
     expect(normalizeSettings({ durationMinutes: 15, exerciseSeconds: 60 })).toEqual({
       durationMinutes: 15,

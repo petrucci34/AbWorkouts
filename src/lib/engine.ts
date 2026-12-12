@@ -43,15 +43,17 @@ type SessionMinutes = (typeof durationOptions)[number]
 type ExerciseLength = (typeof exerciseLengthOptions)[number]
 
 /**
- * Exercises in a session, listed as 30s then 60s.
- * The rests sit between those exercises, so the session runs a little past the labeled minutes.
+ * Exercises in a session, listed as 30s, 45s, then 60s.
+ * 30s and 60s fill the labeled minutes exactly. 45s uses the nearest count,
+ * because 45 does not divide 5, 8, 10, or 20 minutes (15 minutes is exact).
+ * The rests sit between those exercises, so the session runs a little past the work time.
  */
 export const exerciseCounts: Record<SessionMinutes, Record<ExerciseLength, number>> = {
-  5: { 30: 10, 60: 5 },
-  8: { 30: 16, 60: 8 },
-  10: { 30: 20, 60: 10 },
-  15: { 30: 30, 60: 15 },
-  20: { 30: 40, 60: 20 },
+  5: { 30: 10, 45: 7, 60: 5 },
+  8: { 30: 16, 45: 11, 60: 8 },
+  10: { 30: 20, 45: 13, 60: 10 },
+  15: { 30: 30, 45: 20, 60: 15 },
+  20: { 30: 40, 45: 27, 60: 20 },
 }
 
 export function slotCount(settings: WorkoutSettings): number {
